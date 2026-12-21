@@ -1,0 +1,27 @@
+{
+  "name": "Tuba Studio",
+  "short_name": "Tuba Studio",
+  "description": "Toca sonido realista de tuba con teclado o cuerdas de guitarra, graba tus pistas y guárdalas en archivo WAV desde Safari en iPhone.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14110E",
+  "theme_color": "#14110E",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

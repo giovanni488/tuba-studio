@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Tuba Studio — Teclado y Cuerdas de Tuba</title>
+  <meta name="description" content="Toca sonido realista de tuba con interfaz de teclado o cuerdas de guitarra en tu iPhone. Graba tus pistas y guárdalas como archivo WAV." />
+
+  <!-- iOS Safari PWA / Agregar a pantalla de inicio -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tuba Studio" />
+  <meta name="theme-color" content="#14110E" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+
+  <!-- Tipografía refinada con fallback rápido para modo sin conexión -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Barra superior -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/apple-touch-icon.png" alt="Ícono Tuba Studio" class="brand-icon" />
+        <div class="brand-text">
+          <h1 class="brand-title">Tuba Studio</h1>
+          <span class="note-readout" id="noteReadout" aria-live="polite">Listo · Toca una nota</span>
+        </div>
+      </div>
+
+      <!-- Selector de instrumento: Teclado vs Cuerdas -->
+      <div class="mode-switch" role="tablist" aria-label="Interfaz de interpretación">
+        <button type="button" class="mode-btn is-active" id="modeKeyboardBtn" role="tab" aria-selected="true" data-mode="keyboard">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="7" y1="5" x2="7" y2="19" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="17" y1="5" x2="17" y2="19" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="5.4" y="5" width="3.2" height="8" rx="0.6" fill="currentColor"/>
+            <rect x="10.4" y="5" width="3.2" height="8" rx="0.6" fill="currentColor"/>
+            <rect x="15.4" y="5" width="3.2" height="8" rx="0.6" fill="currentColor"/>
+          </svg>
+          <span>Teclado</span>
+        </button>
+        <button type="button" class="mode-btn" id="modeStringsBtn" role="tab" aria-selected="false" data-mode="strings">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="1.2"/>
+            <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="3" y1="14" x2="21" y2="14" stroke="currentColor" stroke-width="2.0"/>
+            <line x1="3" y1="18" x2="21" y2="18" stroke="currentColor" stroke-width="2.4"/>
+            <line x1="9" y1="4" x2="9" y2="20" stroke="currentColor" stroke-width="1.2" opacity="0.65"/>
+            <line x1="15" y1="4" x2="15" y2="20" stroke="currentColor" stroke-width="1.2" opacity="0.65"/>
+            <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+          </svg>
+          <span>Cuerdas</span>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="metronomeToggleBtn" aria-label="Abrir metrónomo" aria-expanded="false" title="Metrónomo">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 20h12L14 4h-4L6 20z"/>
+            <path d="M12 16l5-8"/>
+            <circle cx="12" cy="16" r="1.4" fill="currentColor"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="soundPanelToggleBtn" aria-label="Ajustes de sonido de tuba" aria-expanded="false" title="Sonido">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+            <circle cx="9" cy="7" r="2.2" fill="var(--surface-raised)"/>
+            <circle cx="15" cy="12" r="2.2" fill="var(--surface-raised)"/>
+            <circle cx="11" cy="17" r="2.2" fill="var(--surface-raised)"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="installHelpBtn" aria-label="Cómo agregar al iPhone" title="Agregar al iPhone">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 8 5-5 5 5"/>
+            <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Franja de controles rápidos -->
+    <section class="control-strip" aria-label="Controles de tuba">
+      <div class="strip-group" role="group" aria-label="Timbre de tuba">
+        <button type="button" class="chip-btn is-active" data-preset="banda">Banda</button>
+        <button type="button" class="chip-btn" data-preset="sinfonica">Sinfónica</button>
+        <button type="button" class="chip-btn" data-preset="suave">Suave</button>
+      </div>
+
+      <div class="strip-divider" id="octaveDivider" aria-hidden="true"></div>
+
+      <div class="strip-group" id="octaveGroup" role="group" aria-label="Octava">
+        <button type="button" class="chip-btn chip-square" id="octaveDownBtn" aria-label="Bajar octava">−</button>
+        <span class="octave-label" id="octaveLabel">Oct 2</span>
+        <button type="button" class="chip-btn chip-square" id="octaveUpBtn" aria-label="Subir octava">+</button>
+      </div>
+
+      <div class="strip-divider" aria-hidden="true"></div>
+
+      <div class="strip-group">
+        <button type="button" class="chip-btn" id="notationBtn" title="Cambiar entre Do Re Mi y C D E">Do Re</button>
+        <button type="button" class="chip-btn" id="sustainBtn" aria-pressed="false" title="Mantener el sonido al soltar">Sostén</button>
+      </div>
+
+      <!-- Controles específicos de cada vista -->
+      <div class="strip-group strip-group--end" id="keyboardOptions">
+        <button type="button" class="chip-btn" id="kbSpanBtn" title="Cambiar número de octavas visibles">2 Oct</button>
+      </div>
+      <div class="strip-group strip-group--end is-hidden" id="stringsOptions">
+        <button type="button" class="chip-btn" id="tuningBtn" title="Alternar registro Tuba (E1) o Guitarra (E2)">Tuba E1</button>
+        <button type="button" class="chip-btn" id="fretSpanBtn" title="Alternar trastes visibles">0–12</button>
+        <button type="button" class="chip-btn" id="fretNotesBtn" aria-pressed="false" title="Mostrar guía de notas en trastes">Notas</button>
+      </div>
+    </section>
+
+    <!-- Panel desplegable de sonido (Brillo, Ataque, Reverb, Vibrato, Volumen) -->
+    <section class="popover-panel is-hidden" id="soundPanel" aria-label="Parámetros acústicos de la tuba">
+      <div class="sliders-grid">
+        <label class="slider-item">
+          <div class="slider-head"><span>Brillo</span><span class="slider-val" id="valBrightness">68%</span></div>
+          <input type="range" id="ctrlBrightness" min="0" max="100" value="68" />
+        </label>
+        <label class="slider-item">
+          <div class="slider-head"><span>Ataque</span><span class="slider-val" id="valAttack">70%</span></div>
+          <input type="range" id="ctrlAttack" min="0" max="100" value="70" />
+        </label>
+        <label class="slider-item">
+          <div class="slider-head"><span>Reverb</span><span class="slider-val" id="valReverb">28%</span></div>
+          <input type="range" id="ctrlReverb" min="0" max="100" value="28" />
+        </label>
+        <label class="slider-item">
+          <div class="slider-head"><span>Vibrato</span><span class="slider-val" id="valVibrato">18%</span></div>
+          <input type="range" id="ctrlVibrato" min="0" max="100" value="18" />
+        </label>
+        <label class="slider-item">
+          <div class="slider-head"><span>Volumen</span><span class="slider-val" id="valVolume">85%</span></div>
+          <input type="range" id="ctrlVolume" min="0" max="100" value="85" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Panel desplegable de metrónomo (no se graba en la pista) -->
+    <section class="popover-panel is-hidden" id="metronomePanel" aria-label="Metrónomo de práctica">
+      <div class="metronome-row">
+        <button type="button" class="metro-play-btn" id="metroPlayBtn">Iniciar</button>
+        <div class="metro-bpm-controls">
+          <button type="button" class="chip-btn chip-square" id="metroMinusBtn" aria-label="Bajar BPM">−</button>
+          <div class="metro-bpm-readout">
+            <span id="metroBpmVal">110</span>
+            <small>BPM</small>
+          </div>
+          <button type="button" class="chip-btn chip-square" id="metroPlusBtn" aria-label="Subir BPM">+</button>
+        </div>
+        <input type="range" id="metroBpmSlider" min="50" max="220" value="110" class="metro-slider" aria-label="Velocidad en BPM" />
+        <button type="button" class="chip-btn" id="metroTapBtn">Tap</button>
+        <div class="metro-dots" id="metroDots" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <p class="metro-hint">El clic solo suena para ti; no se incluye al grabar la pista.</p>
+    </section>
+
+    <!-- Escenario principal del instrumento -->
+    <main class="instrument-stage">
+      <!-- Vista 1: Teclado de tuba -->
+      <div class="instrument-view" id="keyboardView" role="tabpanel" aria-labelledby="modeKeyboardBtn">
+        <div class="keyboard-frame">
+          <div class="keyboard-scroller" id="keyboardScroller">
+            <div class="piano-keys" id="pianoKeys" aria-label="Teclado musical de tuba"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vista 2: Cuerdas de guitarra / diapasón con sonido de tuba -->
+      <div class="instrument-view is-hidden" id="fretboardView" role="tabpanel" aria-labelledby="modeStringsBtn">
+        <div class="fretboard-frame">
+          <div class="fretboard-scroller" id="fretboardScroller">
+            <div class="fretboard" id="fretboard" aria-label="Cuerdas y trastes de guitarra con sonido de tuba"></div>
+          </div>
+          <div class="strum-rail" id="strumRail" aria-label="Zona de rasgueo" title="Desliza arriba o abajo para rasguear todas las cuerdas">
+            <span class="strum-label">Rasguear</span>
+            <div class="strum-lines" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Barra inferior de grabación y pistas -->
+    <footer class="transport-dock" aria-label="Grabadora de audio">
+      <div class="transport-left">
+        <button type="button" class="record-btn" id="recordBtn" aria-pressed="false" aria-label="Grabar pista">
+          <span class="record-dot" aria-hidden="true"></span>
+          <span class="record-text" id="recordBtnText">Grabar</span>
+        </button>
+
+        <div class="rec-status">
+          <span class="rec-timer" id="recTimer">00:00.0</span>
+          <div class="vu-meter" aria-hidden="true">
+            <div class="vu-bar"><div class="vu-fill" id="vuFillL"></div></div>
+            <div class="vu-bar"><div class="vu-fill" id="vuFillR"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="transport-right">
+        <button type="button" class="quick-save-btn is-hidden" id="quickSaveBtn" title="Guardar la última pista como archivo WAV">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M5 20h14"/>
+          </svg>
+          <span>Guardar WAV</span>
+        </button>
+
+        <button type="button" class="tracks-btn" id="tracksToggleBtn" aria-label="Ver pistas grabadas">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span>Pistas</span>
+          <span class="tracks-count" id="tracksCount">0</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Cajón de pistas grabadas -->
+    <div class="drawer-backdrop is-hidden" id="tracksBackdrop"></div>
+    <aside class="sheet-drawer is-hidden" id="tracksDrawer" aria-label="Pistas grabadas" role="dialog" aria-modal="true">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title">Pistas grabadas</h2>
+          <p class="sheet-subtitle">Formato WAV estéreo · 100% compatible con iPhone y Archivos</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeTracksBtn" aria-label="Cerrar pistas">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="tracks-list" id="tracksList"></div>
+    </aside>
+
+    <!-- Modal guía de instalación en iPhone Safari -->
+    <div class="drawer-backdrop is-hidden" id="installBackdrop"></div>
+    <aside class="sheet-drawer is-hidden" id="installDrawer" aria-label="Cómo agregar Tuba Studio al iPhone" role="dialog" aria-modal="true">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title">Agregar a tu iPhone</h2>
+          <p class="sheet-subtitle">Úsala a pantalla completa como app nativa</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeInstallBtn" aria-label="Cerrar guía">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <ol class="install-steps">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <strong>Abre esta página en Safari</strong>
+            <p>Asegúrate de usar Safari en tu iPhone (no el navegador interno de WhatsApp o Instagram).</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <strong>Toca el botón Compartir</strong>
+            <p>Está en la barra inferior de Safari (el ícono de cuadrado con flecha hacia arriba).</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <strong>Elige "Agregar a pantalla de inicio"</strong>
+            <p>Confirma tocando <em>Agregar</em>. También funcionará sin conexión a internet y sin barra de direcciones.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="ios-sound-tip">
+        <strong>Tip de audio:</strong> si tu iPhone no suena, revisa que el interruptor lateral de silencio esté desactivado o sube el volumen multimedia.
+      </p>
+    </aside>
+
+    <!-- Notificación breve (toast) -->
+    <div class="toast is-hidden" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./js/notes.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/audio-engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
